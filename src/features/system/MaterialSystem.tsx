@@ -20,7 +20,7 @@ import { BatteryHealth, CoreColumns, LocalIpChip, NetDetail, ProcessCard, Proces
 import { useHue, type Hue } from "../themes/hues";
 import { PortsEntry } from "../ports/PortsPanel";
 import { IntervalSwitch } from "./IntervalSwitch";
-import { keepFit } from "../weather/fit";
+import { keepFit } from "./keepFit";
 
 type Fit = ReturnType<typeof systemFit>;
 
