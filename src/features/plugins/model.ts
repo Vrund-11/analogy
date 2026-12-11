@@ -24,12 +24,7 @@ export const toolId = (id: string) => `plugin:${id}`;
 export const pluginOf = (tool: string): string | null => (tool.startsWith("plugin:") ? tool.slice(7) : null);
 
 /** Icons a plugin or a crest-notify part may name (the same list as ICONS in src-tauri/src/notify_wire.rs). */
-export const ICON_NAMES = [
-  "puzzle", "star", "heart", "bell", "clock", "timer", "calendar", "cloud", "sun", "moon", "chart", "code", "terminal", "music", "book",
-  "quote", "globe", "rocket", "lightning", "check", "warning", "flag", "fire", "coffee", "game", "build", "bug", "branch", "download",
-  "upload", "cpu", "battery", "wifi", "money", "cart", "mail", "chat", "user", "home", "leaf",
-] as const;
-export type IconName = (typeof ICON_NAMES)[number];
+export { ICON_NAMES, type IconName } from "../notices/iconNames.ts";
 
 /** The open panel's size bounds for a plugin, header and dock included (as in the manifest check). */
 export const SIZE = { minW: 320, maxW: 740, minH: 160, maxH: 540 } as const;

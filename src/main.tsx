@@ -35,7 +35,7 @@ import { screen, startWindowBehavior } from "./features/window/store";
 import { startCapture } from "./features/capture/store";
 import { startDownloads } from "./features/downloads/store";
 import { startPlugins } from "./features/plugins/store";
-import { startMeeting } from "./features/meeting/store";
+import { startMeeting } from "./features/privacy/sharing";
 import { startTaskbar } from "./features/taskbar/store";
 import { startBarPanels } from "./features/taskbar/barPanels";
 import { WidgetSources, startBarShare } from "./features/taskbar/feed";

@@ -37,7 +37,7 @@ const FILES = [
   "features/notes/NotesSettings.tsx",
   "features/usage/UsageSettings.tsx",
   "features/portable/PortableNote.tsx",
-  "features/meeting/HideFromSharingRow.tsx",
+  "features/privacy/HideFromSharingRow.tsx",
   "features/leetcode/LeetcodeSettings.tsx",
   "features/github/GithubSettings.tsx",
   "features/cloudflare/CloudflareSettings.tsx",

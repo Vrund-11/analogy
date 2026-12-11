@@ -82,7 +82,7 @@ pub fn phone_share_start(paths: Vec<String>, text: PageText, app: AppHandle) -> 
     // Bound to the LAN address only, not every interface.
     let listener = TcpListener::bind((ip, 0)).map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
-    let token = crate::trading::sign::random_hex(16)?;
+    let token = random_hex(16)?;
     let url = format!("http://{ip}:{port}/{token}");
     let (qr, size) = qr_path(&url)?;
     let stop = Arc::new(AtomicBool::new(false));
@@ -584,4 +584,32 @@ mod tests {
         let grids = image.detect_grids();
         assert_eq!(grids.first().and_then(|g| g.decode().ok()).map(|(_, text)| text).as_deref(), Some(url));
     }
+}
+
+// Shared secure token generation, independent of trading.
+pub(crate) fn random_hex(len: usize) -> Result<String, String> {
+    let mut buf = vec![0u8; len];
+    random(&mut buf)?;
+    Ok(buf.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+#[cfg(windows)]
+fn random(buf: &mut [u8]) -> Result<(), String> {
+    use windows::Win32::Security::Cryptography::{BCryptGenRandom, BCRYPT_USE_SYSTEM_PREFERRED_RNG};
+    unsafe { BCryptGenRandom(None, buf, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.ok().map_err(|e| format!("network:no random numbers ({e})"))
+}
+
+#[cfg(not(windows))]
+fn random(buf: &mut [u8]) -> Result<(), String> {
+    use std::io::Read;
+    std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(buf)).map_err(|e| format!("network:no random numbers ({e})"))
+}
+
+#[cfg(test)]
+#[test]
+fn secure_share_token_format() {
+    let token = random_hex(16).unwrap();
+    assert_eq!(token.len(), 32);
+    assert!(token.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()));
+    assert_ne!(token, random_hex(16).unwrap());
 }

@@ -19,7 +19,7 @@ pub const MAX_PART_TTL: u64 = 24 * 60 * 60;
 pub const MAX_ASK_OPTIONS: usize = 4;
 pub const MAX_ASK_TIMEOUT: u64 = 600;
 
-/// Icons a custom part or a plugin may name; drawn from Crest's own set (src/features/plugins/icons.tsx), never loaded from outside.
+/// Icons a custom part or a plugin may name; drawn from Crest's own set (src/features/notices/icons.tsx), never loaded from outside.
 pub const ICONS: &[&str] = &[
     "puzzle", "star", "heart", "bell", "clock", "timer", "calendar", "cloud", "sun", "moon", "chart", "code", "terminal", "music", "book",
     "quote", "globe", "rocket", "lightning", "check", "warning", "flag", "fire", "coffee", "game", "build", "bug", "branch", "download",

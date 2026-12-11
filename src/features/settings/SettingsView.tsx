@@ -114,7 +114,7 @@ import { ChangelogList } from "../whatsnew/ChangelogList";
 import { isMac, noWinApis, isLinux } from "../../platform/native";
 import { BRIGHTNESS_STEPS, normalizeBrightnessStep } from "../overview/brightness";
 import { ThemeSettings } from "../themes/ThemeSettings";
-import { HideFromSharingRow } from "../meeting/HideFromSharingRow";
+import { HideFromSharingRow } from "../privacy/HideFromSharingRow";
 import { hueVar, useIconColors, type Hue } from "../themes/hues";
 import { HUE_PILL } from "../themes/themes";
 import { ClipboardSettings } from "../clipboard/ClipboardSettings";
