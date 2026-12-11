@@ -10,8 +10,8 @@ import { locale, t } from "../../i18n";
 import { requestExtra } from "../../notch/size";
 import { fetchRates } from "../../platform/portfolio";
 import { settings } from "../../settings/store";
-import { effectiveBase } from "../trading/base";
-import { BASES, type Rates } from "../trading/portfolio";
+import { effectiveBase } from "./fx";
+import { BASES, type Rates } from "./fx";
 import { MAX_TARGETS, addTarget, convertMoney, currencies, pairOf, removeTarget, saved, targetsOf, toTop } from "./fx";
 import { amountText, parseAmount } from "./parse";
 

@@ -1,5 +1,5 @@
 import { settings, updateSettings } from "../../settings/store";
-import { BASES, baseForRegion } from "./portfolio";
+import { BASES } from "./portfolio";
 
 /*
  * Base currency. Until one is stored (picked in Settings or adopted from Trading 212), the
@@ -8,17 +8,7 @@ import { BASES, baseForRegion } from "./portfolio";
  * so its history carries over.
  */
 
-export function regionBase(): string {
-  try {
-    return baseForRegion(new Intl.Locale(navigator.language || "en-US").maximize().region ?? "");
-  } catch {
-    return "EUR";
-  }
-}
-
-export function effectiveBase(stored: string): string {
-  return stored || regionBase();
-}
+export { regionBase, effectiveBase } from "../convert/fx";
 
 /** Stores `currency` as the base if none is stored yet. Returns true when it did. */
 export function adoptBase(currency: string | null | undefined): boolean {

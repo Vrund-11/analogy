@@ -4,7 +4,7 @@ import { settings } from "../../settings/store";
 import { lastPair } from "../convert/currency";
 import { convertMoney, pairOf } from "../convert/fx";
 import { usePresenting } from "../privacy/store";
-import { effectiveBase } from "../trading/base";
+import { effectiveBase } from "../convert/fx";
 import { combineChanges, seriesFor, spanChange, todayChange, totalPerformance } from "../trading/portfolio";
 import { usePortfolio } from "../trading/usePortfolio";
 import { barFeed } from "./barStores";
