@@ -75,8 +75,6 @@ import { ColourView } from "../features/colour/ColourView";
 import { Eyedropper } from "../ui/iconset";
 import { GlobeHemisphereWest } from "../ui/iconset";
 import { ClocksView } from "../features/clocks/ClocksView";
-import { Scroll } from "../ui/iconset";
-import { TeleprompterView } from "../features/teleprompter/TeleprompterView";
 import { Robot } from "../ui/iconset";
 import { AgentsView } from "../features/agents/AgentsView";
 import { CalcView } from "../features/calc/CalcView";
@@ -159,7 +157,6 @@ export const tabs: NotchTab[] = ([
   { id: "habits", hue: "teal", label: "Gewohnheiten", icon: CalendarCheck, size: { w: 520, h: 260 }, View: HabitsView },
   { id: "colour", hue: "purple", label: "Farbe", icon: Eyedropper, size: { w: 620, h: 420 }, View: ColourView },
   { id: "clocks", hue: "indigo", label: "Uhren", icon: GlobeHemisphereWest, size: { w: 620, h: 372 }, View: ClocksView },
-  { id: "teleprompter", hue: "amber", label: "Prompter", icon: Scroll, size: { w: 560, h: 340 }, View: TeleprompterView },
   { id: "agents", hue: "indigo", label: "Agents", icon: Robot, size: { w: 560, h: 320 }, View: AgentsView },
   { id: "calc", hue: "indigo", label: "Rechner", icon: Calculator, size: { w: 600, h: 320 }, View: CalcView },
   { id: "screentime", hue: "purple", label: "Bildschirmzeit", icon: Hourglass, size: { w: 600, h: 340 }, View: ScreenTimeView },

@@ -368,7 +368,7 @@ pub(crate) fn dropped_on_launcher(window: &WebviewWindow, paths: Vec<String>) {
 }
 
 /// The system's picker for one of `APP_FILES`, pinned as a dropped file is (`pin_files`): the Launcher's entry, None when the
-/// picker was cancelled. Errors: unknown (the file is no app on this machine). The notch only.
+/// picker was cancelled. Errors: unknown (the file is no app on this machine). Notch, taskbar or settings; always a user-owned native picker.
 #[tauri::command]
 pub async fn launcher_add_file(window: WebviewWindow) -> Result<Option<serde_json::Value>, String> {
     let Some(path) = crate::picker::pick(crate::picker::Pick::File { name: "Apps", exts: APP_FILES, dir: None }, &window).await else { return Ok(None) };

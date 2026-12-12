@@ -17,7 +17,6 @@ mod capture;
 mod clipboard;
 #[cfg(windows)]
 mod controls;
-mod count;
 #[cfg(windows)]
 mod quick;
 pub mod convert;
@@ -106,6 +105,7 @@ mod timer_window;
 mod terminal;
 mod themes;
 mod trading;
+mod fx;
 pub mod usage;
 #[cfg(windows)]
 mod vault;
@@ -177,7 +177,7 @@ pub(crate) fn own_page(url: &tauri::Url) -> bool {
 /// glass) or apply the settings to the system. The notch applies what the settings window saves, so only it does that.
 const SETTINGS_DENIED: &[&str] = &[
     "display_apply", "keyboard_focus", "set_hit_rect", "set_pet_rect", "set_pinned", "set_passthrough", "notch_pointer", "memory_low", "hotkeys_apply",
-    "launcher_shortcuts", "launcher_add_file", "clipboard_mode", "tray_texts", "media_pin", "status_configure", "status_bar", "notices_configure",
+    "launcher_shortcuts", "clipboard_mode", "tray_texts", "media_pin", "status_configure", "status_bar", "notices_configure",
     "notices_banners", "notices_sounds", "discord_configure", "downloads_configure", "sharing_hide", "keep_awake_set",
     "mirror_picture_set", "glass_backdrop", "glass_live_start", "glass_live_stop", "glass_live_exclude", "display_alert",
     "timer_window_open", "taskbar_apply", "taskbar_hit_rects", "taskbar_window", "taskbar_release", "taskbar_panel", "taskbar_ask",
@@ -221,7 +221,7 @@ const TASKBAR_ALLOWED: &[&str] = &[
     "power_plans", "power_plan_set", "system_icon", "system_ipconfig", "system_battery_report", "reveal_file", "ports_list", "ports_open", "ports_end",
     "convert_probe", "file_preview", "open_path", "copy_files", "shelf_drag_out", "clipboard_paste_files", "shelf_clipboard_text",
     "search_files", "search_file_thumb",
-    "phone_share_start", "phone_share_stop", "portfolio_prices",
+    "phone_share_start", "phone_share_stop", "portfolio_prices", "currency_rates",
     "shadetube_paired", "shadetube_pair", "shadetube_unpair", "shadetube_state", "shadetube_search", "shadetube_command", "shadetube_cover",
     "media_get", "media_control", "media_open_source", "media_sources", "mixer_list", "volume_get", "mixer_set", "volume_set",
     "lyrics_romanize", "translate_file",
@@ -373,9 +373,7 @@ pub fn run() {
     // The Store build starts with Windows through its package (startup.rs) and only the Store may update it.
     #[cfg(not(feature = "store"))]
     let builder = builder
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
-        // Updates: signed installers from GitHub, only on click in the settings.
-        .plugin(tauri_plugin_updater::Builder::new().build());
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None));
     #[cfg(all(windows, not(feature = "store")))]
     let builder = builder.plugin(tauri_plugin_deep_link::init());
     #[cfg(target_os = "linux")]
@@ -405,6 +403,7 @@ pub fn run() {
         .manage(audio::AudioState::default())
         .manage(ai::AiState::default())
         .manage(trading::TradingState::default())
+        .manage(fx::FxState::default())
         .manage(usage::UsageState::default())
         .manage(display::DisplayState::default())
         .manage(github::GithubState::default())
@@ -466,6 +465,7 @@ pub fn run() {
             secrets::secret_has,
             trading::portfolio_fetch,
             trading::portfolio_prices,
+            fx::currency_rates,
             trading::portfolio_coin,
             trading::portfolio_stock,
             trading::portfolio_record,
@@ -662,7 +662,6 @@ pub fn run() {
             autostart_set,
             app_quit,
             build_info,
-            count::daily_count,
             diagnostics_info,
             open_sponsors,
             open_store_review,
@@ -977,8 +976,6 @@ pub fn run() {
             plugins::plugins_storage,
             plugins::plugins_fetch,
             portable::portable_info,
-            portable::portable_check,
-            portable::portable_install,
             ports::ports_list,
             ports::ports_end,
             ports::ports_open,
@@ -1645,6 +1642,7 @@ mod tests {
         assert!(ok("notch", "quick_night_light") && ok("taskbar", "quick_night_light") && !ok("settings", "quick_night_light"));
         // The bar's Converter and Calculator read the public reference rates themselves; the crypto widget's coin is the notch's.
         assert!(ok("taskbar", "portfolio_prices") && ok("taskbar-1", "portfolio_prices"));
+        assert!(ok("taskbar", "currency_rates") && ok("taskbar-1", "currency_rates"));
         assert!(!ok("taskbar", "portfolio_coin") && ok("notch", "portfolio_coin"));
         assert!(!ok("taskbar", "portfolio_stock") && ok("notch", "portfolio_stock"));
         // The bar's Depot asks which keys are stored, reads the accounts with them and records its history, as the notch's does. It
@@ -1679,7 +1677,7 @@ mod tests {
         assert!(ok("notch", "taskbar_own_pins_keep") && !ok("taskbar", "taskbar_own_pins_keep") && !ok("settings", "taskbar_own_pins_keep"));
         // The Launcher lists the Start menu's apps and pins an app from its file, in the notch or the bar; its Alt+1 to Alt+6 are the
         // notch's (launcher_shortcuts, refused above).
-        assert!(ok("notch", "launcher_add_file") && ok("taskbar", "launcher_add_file") && ok("taskbar", "launcher_apps") && !ok("settings", "launcher_add_file"));
+        assert!(ok("notch", "launcher_add_file") && ok("taskbar", "launcher_add_file") && ok("taskbar", "launcher_apps") && ok("settings", "launcher_add_file"));
         assert!(ok("taskbar", "taskbar_front") && ok("taskbar-1", "taskbar_front") && !ok("taskbar", "taskbar_auto_hide"));
         assert!(ok("notch", "taskbar_auto_hide") && !ok("settings", "taskbar_auto_hide"));
         // The tray's spy runs while the notch says a bar shows the tray, as it applies the bar's other settings.

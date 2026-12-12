@@ -1,12 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_TARGETS, addTarget, convertMoney, currencies, pairOf, removeTarget, saved, targetsOf, toTop } from "./fx.ts";
+import { MAX_TARGETS, addTarget, convertMoney, currencies, migratedBase, pairOf, removeTarget, saved, targetsOf, toTop } from "./fx.ts";
 import type { Rates } from "./fx.ts";
 
 /** Reference rate style: units per one GBP. */
 const rates: Rates = { base: "GBP", crypto: {}, fx: { EUR: 1.16, USD: 1.36, JPY: 205 }, failed: [] };
 
 const near = (actual: number | null, expected: number) => assert.ok(actual !== null && Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+
+test("migrates the legacy trading base without overwriting a current choice", () => {
+  assert.equal(migratedBase(undefined, "GBP"), "GBP");
+  assert.equal(migratedBase("INR", "GBP"), "INR");
+  assert.equal(migratedBase("", "GBP"), "");
+  assert.equal(migratedBase("bad", "GBP"), "");
+  assert.equal(migratedBase(undefined, null), "");
+});
 
 test("converts from and to the base", () => {
   near(convertMoney(100, "GBP", "EUR", rates), 116);

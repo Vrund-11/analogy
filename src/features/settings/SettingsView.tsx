@@ -841,7 +841,6 @@ function PageContent({ page }: { page: PageId }) {
 
 /** Version, update check and install on click. Nothing downloads unasked. */
 function Updates() {
-  const auto = settings.use().updates.auto;
   const u = update.use();
   const unseen = useUnseen();
   // Remember what was new when the section opened, so the labels stay while reading.
@@ -913,27 +912,7 @@ function Updates() {
           </motion.div>
         )}
       </AnimatePresence>
-      {!u.external && (
-        <Row icon="update" label={t("Automatisch suchen")} hint={t("Alle 4 Stunden, anonym bei GitHub, ohne deine Daten")}>
-          <Switch label={t("Automatisch suchen")} checked={auto} onChange={(on) => updateSettings((cur) => ({ updates: { ...cur.updates, auto: on } }))} />
-        </Row>
-      )}
-      <CountRow />
     </Group>
-  );
-}
-
-/** The anonymous daily count (src/lib/dailyCount.ts), here and in the first-run setup; the hint says all that goes out. */
-export function CountRow() {
-  const on = settings.use().updates.count;
-  return (
-    <Row
-      icon="monitoring"
-      label={t("Diese Installation mitzählen")}
-      hint={t("Einmal am Tag an crestisland.app: nur Version, Windows oder macOS und woher Crest stammt. Keine Kennung; das Land ergibt sich aus der IP, die nicht gespeichert wird.")}
-    >
-      <Switch label={t("Diese Installation mitzählen")} checked={on} onChange={(count) => updateSettings((cur) => ({ updates: { ...cur.updates, count } }))} />
-    </Row>
   );
 }
 

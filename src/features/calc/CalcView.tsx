@@ -3,7 +3,7 @@ import { ArrowCounterClockwise, Trash } from "../../ui/iconset";
 import { HeaderActions, HeaderButton } from "../../notch/header";
 import { createStore } from "../../lib/store";
 import { locale, t } from "../../i18n";
-import { fetchRates } from "../../platform/portfolio";
+import { fetchCurrencyRates } from "../../platform/fx";
 import { settings } from "../../settings/store";
 import { effectiveBase } from "../convert/fx";
 import type { Rates } from "../convert/fx";
@@ -31,14 +31,14 @@ const PAD = 8;
 const rateCache: { rates: Rates | null; at: number } = { rates: null, at: 0 };
 
 function useRates(wanted: boolean) {
-  const base = effectiveBase(settings.use().trading.base);
+  const base = effectiveBase(settings.use().convert.base);
   const [rates, setRates] = useState(rateCache.rates);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!wanted || (rateCache.rates && Date.now() - rateCache.at < 30 * 60_000)) return;
     let live = true;
     setLoading(true);
-    fetchRates(base, [], ["EUR", "USD"]).then(
+    fetchCurrencyRates(base).then(
       (r) => {
         if (Object.keys(r.fx).length > 0) Object.assign(rateCache, { rates: r, at: Date.now() });
         if (!live) return;

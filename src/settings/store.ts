@@ -1,4 +1,5 @@
 import { createStore, setAside } from "../lib/store";
+import { migratedBase } from "../features/convert/fx";
 import type { LinePeek } from "../notch/preview";
 import { isMac, isLinux, noWinApis } from "../platform/native";
 import { isLanguage, type LanguageSetting } from "../i18n/core";
@@ -47,6 +48,8 @@ export interface Settings {
   tools: { id: string; enabled: boolean }[];
   /** Portfolio: Trading 212 account, and the base currency ("" = not chosen yet, see features/trading/base.ts). */
   trading: { env: "live" | "demo"; base: string };
+  /** Fiat conversion base; old trading.base is migrated on load. */
+  convert: { base: string };
   /** AI usage: which providers are shown (order = display order). */
   usage: { claude: boolean; codex: boolean; gemini: boolean; cursor: boolean; openrouter: boolean; deepseek: boolean; zai: boolean };
   /** AI usage cards: order, names typed by the user, model prices set by hand. */
@@ -113,8 +116,6 @@ export interface Settings {
    * `hideFromCapture`: Crest's windows stay out of other apps' screen sharing and recordings (src-tauri sharing.rs), off by default.
    */
   presentation: { manual: boolean; auto: boolean; hideFromCapture: boolean };
-  /** Check for a new version every 4 hours, anonymously (installs only on click). `count`: the anonymous daily count (src/lib/dailyCount.ts). */
-  updates: { auto: boolean; count: boolean };
   /** Look of the big countdown in the Timer tool and the detached timer window; background sound while a focus timer runs, volume 0 to 1. */
   timer: { look: TimerLook; clockLook: ClockLook; color: LookColor; clockColor: LookColor; focusSound: FocusSound; focusVolume: number; longBreak: boolean };
   /** To-do reminders (sound), dates in plain words in the new-task field, the water reminder and the quote line in Overview. */
@@ -220,6 +221,7 @@ const defaults: Settings = {
   hoverDelay: "normal",
   tools: TOOL_IDS.map((id) => ({ id, enabled: !DEFAULT_OFF.has(id) })),
   trading: { env: "live", base: "" },
+  convert: { base: "" },
   usage: { claude: true, codex: true, gemini: true, cursor: false, openrouter: false, deepseek: false, zai: false },
   aiUsage: USAGE_CARDS_DEFAULTS,
   ask: {
@@ -244,7 +246,6 @@ const defaults: Settings = {
   lang: "system",
   units: regionUnits(),
   presentation: { manual: false, auto: true, hideFromCapture: false },
-  updates: { auto: true, count: true },
   timer: { look: "clean", clockLook: "standard", color: "orange", clockColor: "white", focusSound: "off", focusVolume: 0.3, longBreak: false },
   productivity: { reminderSound: true, nlDates: true, quotes: false, search: "off", water: WATER_DEFAULTS, overview: OVERVIEW_PARTS_DEFAULT, overviewPowerButtons: normalizeOverviewPowerButtons(undefined) },
   terminal: { shell: "pwsh", fontSize: 13, startDir: "", endOnClose: false },
@@ -363,6 +364,7 @@ function migrate({ language: _old, ...s }: Settings & { language?: unknown }): S
     lang: s.lang === "system" || isLanguage(s.lang) ? s.lang : "system",
     tools,
     trading: { ...defaults.trading, ...s.trading },
+    convert: { base: migratedBase(s.convert?.base, s.trading?.base) },
     usage: { ...defaults.usage, ...s.usage },
     aiUsage: normalizeCards(s.aiUsage),
     // A saved y that is not a finite number (null, a string) would place the capsule nowhere; a Mac has no Follow or All modes (an older build offered them).
@@ -385,7 +387,6 @@ function migrate({ language: _old, ...s }: Settings & { language?: unknown }): S
     units: { ...defaults.units, ...s.units },
     rainRadius: normalizeRainRadius(s.rainRadius),
     presentation: { ...defaults.presentation, ...s.presentation },
-    updates: { ...defaults.updates, ...s.updates },
     timer: {
       ...defaults.timer,
       ...s.timer,

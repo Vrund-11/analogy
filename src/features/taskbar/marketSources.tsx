@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { fetchCoin, fetchRates, fetchStock } from "../../platform/portfolio";
+import { fetchCoin, fetchStock } from "../../platform/portfolio";
+import { fetchCurrencyRates } from "../../platform/fx";
 import { settings } from "../../settings/store";
 import { lastPair } from "../convert/currency";
 import { convertMoney, pairOf } from "../convert/fx";
@@ -32,7 +33,7 @@ const PORTFOLIO_EVERY = 5 * 60_000;
  * pair's last rate is not sent under this pair's name.
  */
 export function CurrencySource(): null {
-  const base = effectiveBase(settings.use().trading.base);
+  const base = effectiveBase(settings.use().convert.base);
   const [from, to] = pairOf(lastPair.use(), base);
   const [rate, setRate] = useState(() => barFeed.get().currency);
   useEffect(() => {
@@ -42,7 +43,7 @@ export function CurrencySource(): null {
       retry = window.setTimeout(read, RETRY_MS);
     };
     const read = () =>
-      void fetchRates(base, [], [from, to]).then(
+      void fetchCurrencyRates(base).then(
         (r) => {
           if (!on) return;
           const one = convertMoney(1, from, to, r);

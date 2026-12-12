@@ -257,31 +257,7 @@ pub async fn portfolio_forget(provider: String, app: AppHandle, state: State<'_,
     Ok(())
 }
 
-pub fn client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
-        .timeout(Duration::from_secs(15))
-        // Interactive Brokers rejects requests without a User-Agent.
-        .user_agent("Crest")
-        .build()
-        .map_err(|e| format!("network:{e}"))
-}
-
-/// Error text without the URL: query strings carry tokens and signatures.
-pub fn net(e: reqwest::Error) -> String {
-    format!("network:{}", e.without_url())
-}
-
-/// Sends a request and maps the status to the shared error codes.
-pub async fn send_json<T: for<'de> Deserialize<'de>>(req: reqwest::RequestBuilder) -> Result<T, String> {
-    let res = req.send().await.map_err(net)?;
-    match res.status().as_u16() {
-        200..=299 => res.json::<T>().await.map_err(|e| format!("network:unreadable response ({})", e.without_url())),
-        401 => Err("unauthorized".into()),
-        403 => Err("forbidden".into()),
-        429 => Err("rate".into()),
-        code => Err(format!("network:HTTP {code}")),
-    }
-}
+pub(crate) use crate::fx::{client, net, send_json};
 
 pub fn num(s: &str) -> f64 {
     s.trim().parse().unwrap_or(0.0)

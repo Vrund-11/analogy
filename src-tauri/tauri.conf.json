@@ -139,7 +139,7 @@
       "../LICENSE": "LICENSE",
       "../licenses/": "licenses/"
     },
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "macOS": {
       "signingIdentity": "-",
       "hardenedRuntime": false
@@ -148,17 +148,6 @@
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "installerHooks": "windows/hooks.nsh"
-      }
-    }
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE3QUQzMUQ4OTQ5Mzc0OUYKUldTZmRKT1UyREd0RnpOUWNRazhwU29UbThjYi9aa2lNaVZQUWF1aHZkYUhGNXRVQ1V1YVhMcDcK",
-      "endpoints": [
-        "https://github.com/andrealo20/crest/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
       }
     }
   }

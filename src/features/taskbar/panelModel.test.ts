@@ -177,7 +177,7 @@ test("the six tools on saved stores and the Converter open in the panel too, the
   // The notch runs nothing for them: barPanels.ts reads BAR_TOOLS.
   for (const id of saved) assert.equal(BAR_TOOLS.includes(id), false, id);
   // Secrets and the shell, the full-screen tools and Find on screen, a page, stay in the notch.
-  for (const id of ["vault", "terminal", "capture", "teleprompter", "find"]) assert.equal(opensInBar(tool(id)), false, id);
+  for (const id of ["vault", "terminal", "capture", "find"]) assert.equal(opensInBar(tool(id)), false, id);
   assert.equal(PANEL_TOOLS.length, 30);
 });
 

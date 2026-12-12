@@ -23,7 +23,7 @@ export function TradingSettings() {
     <>
       <Group title={t("Portfolio")} id="settings-trading">
         <Row icon="currency_exchange" label={t("Basiswährung")} hint={t("Alle Konten werden darin angezeigt")}>
-          <Select value={effectiveBase(s.trading.base)} options={baseOptions} onChange={(base) => updateSettings((p) => ({ trading: { ...p.trading, base } }))} width="w-24" />
+          <Select value={effectiveBase(s.trading.base)} options={baseOptions} onChange={(base) => updateSettings((p) => ({ trading: { ...p.trading, base }, convert: { base } }))} width="w-24" />
         </Row>
         <div className="flex items-start gap-1.5 px-3 py-2 text-caption text-label-3">
           <LockSimple size={11} weight="bold" className="mt-0.5 shrink-0" />

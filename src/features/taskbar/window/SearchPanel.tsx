@@ -3,7 +3,7 @@ import { Calculator, Check, Clock, File, Folder, FolderOpen, GearSix, Globe, Sli
 import { Button, TextField } from "../../../ui/controls";
 import { english, locale, namesInEveryLanguage, t } from "../../../i18n";
 import { fileSearch, launcher, type FoundFile } from "../../../platform/services";
-import { fetchRates } from "../../../platform/portfolio";
+import { fetchCurrencyRates } from "../../../platform/fx";
 import { noWinApis } from "../../../platform/native";
 import { settings, updateSettings } from "../../../settings/store";
 import { PART_IDS, type PartId } from "../../../notch/row/parts";
@@ -106,11 +106,11 @@ export function SearchPanel() {
 
   // The rates only once the text names a currency, as Calc loads them (CalcView.tsx).
   const wantRates = needsRates(query);
-  const base = effectiveBase(s.trading.base);
+  const base = effectiveBase(s.convert.base);
   useEffect(() => {
     if (!wantRates || rates) return;
     let live = true;
-    fetchRates(base, [], ["EUR", "USD"]).then(
+    fetchCurrencyRates(base).then(
       (r) => live && setRates(r),
       () => {},
     );

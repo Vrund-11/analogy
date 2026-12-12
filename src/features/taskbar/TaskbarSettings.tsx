@@ -11,7 +11,7 @@ import { nav } from "../../notch/nav";
 import type { PartId } from "../../notch/row/parts";
 import { partInfo } from "../../notch/row/partInfo";
 import { isNative, noWinApis } from "../../platform/native";
-import { build, taskbar, type KeysStatus } from "../../platform/services";
+import { build, launcher, taskbar, type KeysStatus } from "../../platform/services";
 import { settings } from "../../settings/store";
 import { CrestMark } from "../../ui/CrestMark";
 import { Button, Group, Row, Segmented, Select, Slider, StyleCards, Switch } from "../../ui/controls";
@@ -370,6 +370,16 @@ export function TaskbarApps() {
   const [confirm, setConfirm] = useState(false);
   const [outcome, setOutcome] = useState<"none" | "failed" | null>(null);
   const [reading, setReading] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [pickError, setPickError] = useState(false);
+  const pickApp = async () => {
+    setPicking(true); setPickError(false);
+    try {
+      const app = await launcher.addFile();
+      if (app) setTaskbar(cur => ({ pinned: normalizeFavorites([...(cur.pinned ?? []), app]) ?? [] }));
+    } catch { setPickError(true); }
+    finally { setPicking(false); }
+  };
 
   useEffect(() => {
     if (!confirm) return;
@@ -410,7 +420,9 @@ export function TaskbarApps() {
       <Row icon="layers" label={t("Fenster aller Desktops zeigen")} hint={t("Ein Klick auf ein Fenster eines anderen Desktops wechselt dorthin")}>
         <Switch label={t("Fenster aller Desktops zeigen")} checked={allDesktops} onChange={(on) => setTaskbar({ allDesktops: on })} />
       </Row>
-      <Row icon="keep" label={t("Angeheftete Apps")} hint={pinned.length ? t("Zum Sortieren ziehen") : t("Über Start, mit Rechtsklick auf eine App in der Taskleiste oder durch Ziehen auf die Taskleiste anheften")} />
+      <Row icon="keep" label={t("Angeheftete Apps")} hint={pickError ? "Could not pin this app." : pinned.length ? t("Zum Sortieren ziehen") : t("Über Start, mit Rechtsklick auf eine App in der Taskleiste oder durch Ziehen auf die Taskleiste anheften")}>
+        <Button onClick={() => void pickApp()} disabled={picking || !isNative || noWinApis}>{t("Aus Datei hinzufügen")}</Button>
+      </Row>
       {pinned.length > 0 && <FavoriteList favorites={pinned} onChange={(next) => setTaskbar({ pinned: next })} />}
       {/* Long in some languages beside the button: the name wraps instead of being cut. */}
       <Row

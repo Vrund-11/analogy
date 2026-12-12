@@ -36,6 +36,12 @@ export function regionBase(): string {
   }
 }
 
+/** Prefer the new base, including an explicit automatic choice, over the old setting. */
+export function migratedBase(current: unknown, legacy: unknown): string {
+  const chosen = typeof current === "string" ? current : legacy;
+  return typeof chosen === "string" && /^[A-Z]{3}$/.test(chosen) ? chosen : "";
+}
+
 export function effectiveBase(stored: string): string {
   return stored || regionBase();
 }

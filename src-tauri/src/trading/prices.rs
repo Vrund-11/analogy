@@ -10,6 +10,9 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
 use super::send_json;
+use crate::fx::{fiat_rates, Fx};
+#[cfg(test)]
+use crate::fx::{keep_fiat, Row};
 
 const FRESH: Duration = Duration::from_secs(60);
 /// Symbols CoinGecko does not know are not asked for again for a while.
@@ -27,9 +30,6 @@ pub struct Rates {
     /// Sources that failed ("coingecko", "frankfurter"); the rest is still returned.
     pub failed: Vec<String>,
 }
-
-/// Units per one base by currency, and the day of each rate.
-type Fx = (HashMap<String, f64>, HashMap<String, String>);
 
 #[derive(Default)]
 pub struct Cache {
@@ -198,38 +198,6 @@ pub async fn fetch(client: &reqwest::Client, cache: &mut Cache, base: &str, cryp
         base,
         failed,
     })
-}
-
-#[derive(Deserialize)]
-struct Currency {
-    iso_code: String,
-    #[serde(rename = "type")]
-    kind: String,
-}
-
-#[derive(Deserialize)]
-struct Row {
-    date: String,
-    quote: String,
-    rate: f64,
-}
-
-/// Units of every currency per one `base`, and the day of each. v2 covers about 160 currencies (v1 only the ECB's 30,
-/// without the dong: issue #25).
-async fn fiat_rates(client: &reqwest::Client, base: &str, fiat: &mut Option<HashSet<String>>) -> Result<Fx, String> {
-    if fiat.is_none() {
-        let list = send_json::<Vec<Currency>>(client.get("https://api.frankfurter.dev/v2/currencies")).await?;
-        *fiat = Some(list.into_iter().filter(|c| c.kind == "currency").map(|c| c.iso_code).collect());
-    }
-    let rows = send_json::<Vec<Row>>(client.get(format!("https://api.frankfurter.dev/v2/rates?base={base}"))).await?;
-    Ok(keep_fiat(rows, fiat.as_ref().unwrap()))
-}
-
-/// Coins and metals out (coins come from CoinGecko), and rates that could not convert anything.
-fn keep_fiat(rows: Vec<Row>, fiat: &HashSet<String>) -> Fx {
-    let rows: Vec<Row> = rows.into_iter().filter(|r| fiat.contains(&r.quote) && r.rate > 0.0).collect();
-    let dates = rows.iter().map(|r| (r.quote.clone(), r.date.clone())).collect();
-    (rows.into_iter().map(|r| (r.quote, r.rate)).collect(), dates)
 }
 
 /// A stock, fund or index as the bar's crypto widget shows it over its range: its price in its own currency (London's pence,

@@ -391,9 +391,6 @@ export const build = {
   info: (): Promise<BuildInfo> => (buildInfo ??= isNative ? invoke<BuildInfo>("build_info") : Promise.resolve({ store: false, taskbar: false })),
 };
 
-/** The anonymous daily count (src-tauri count.rs): true once crestisland.app counted this install today. */
-export const dailyCount = (): Promise<boolean> => (isNative ? invoke<boolean>("daily_count") : Promise.resolve(false));
-
 export interface SystemDiagnostics {
   os: string | null;
   build: string | null;
@@ -454,27 +451,7 @@ export const updater = {
   /** Fetches the signed latest.json from the newest GitHub release. null = up to date. */
   check: async (): Promise<UpdateHandle | null> => {
     if (!isNative) return demoOffer.on || new URLSearchParams(location.search).has("update") ? mockUpdate : null;
-    if ((await portable.info()).portable) return portableUpdate();
-    const { check } = await import("@tauri-apps/plugin-updater");
-    const found = await check();
-    if (!found) return null;
-    return {
-      version: found.version,
-      install: async (onProgress) => {
-        let total = 0;
-        let done = 0;
-        // The installer ends the process without Tauri's exit event, so a running recording is finished first.
-        // A failed or hung stop never blocks the install: the fragmented MP4 plays as far as it got.
-        await Promise.race([invoke("capture_stop").catch(() => {}), new Promise((done) => setTimeout(done, 6000))]);
-        await found.downloadAndInstall((e) => {
-          if (e.event === "Started") total = e.data.contentLength ?? 0;
-          else if (e.event === "Progress" && total) onProgress(Math.min(1, (done += e.data.chunkLength) / total));
-        });
-        // Windows quits the app itself while installing; otherwise restart here.
-        const { relaunch } = await import("@tauri-apps/plugin-process");
-        await relaunch();
-      },
-    };
+    return null; // Native builds are updated only from the private build pipeline.
   },
 };
 
@@ -489,14 +466,7 @@ export async function fetchChangelog(version: string): Promise<ChangelogEntry[] 
       : Array(2).fill({ en: "Example: something new in the upcoming version" });
     return [{ version, date: new Date().toISOString().slice(0, 10), items }, ...bundledChangelog];
   }
-  try {
-    const r = await fetch(`https://raw.githubusercontent.com/andrealo20/crest/v${version}/src/changelog.json`, {
-      signal: AbortSignal.timeout(8000),
-    });
-    return r.ok ? ((await r.json()) as ChangelogEntry[]) : null;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 // ---------- Autostart ----------
@@ -2348,22 +2318,6 @@ export const portable = {
     isNative ? invoke<{ portable: boolean; writable: boolean }>("portable_info") : Promise.resolve({ portable: false, writable: false }),
 };
 
-/** The portable package's update: verified and swapped in by Rust, which restarts the app; a folder that can't be written opens the download page. */
-async function portableUpdate(): Promise<UpdateHandle | null> {
-  const version = await invoke<string | null>("portable_check");
-  if (!version) return null;
-  return {
-    version,
-    install: async (onProgress) => {
-      const off = await listen<number>("portable://progress", (e) => onProgress(e.payload));
-      try {
-        return (await invoke<boolean>("portable_install")) ? "page" : undefined;
-      } finally {
-        off();
-      }
-    },
-  };
-}
 // ---------- Capture (src-tauri/src/capture) ----------
 
 export interface CaptureSource {

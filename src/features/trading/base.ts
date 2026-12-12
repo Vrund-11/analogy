@@ -14,6 +14,6 @@ export { regionBase, effectiveBase } from "../convert/fx";
 export function adoptBase(currency: string | null | undefined): boolean {
   const c = currency?.toUpperCase();
   if (settings.get().trading.base || !c || !(BASES as readonly string[]).includes(c)) return false;
-  updateSettings((s) => ({ trading: { ...s.trading, base: c } }));
+  updateSettings((s) => ({ trading: { ...s.trading, base: c }, convert: { base: c } }));
   return true;
 }

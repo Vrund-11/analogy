@@ -8,7 +8,7 @@ import { moveZone } from "../clocks/zones";
 import { Select } from "../../ui/controls";
 import { locale, t } from "../../i18n";
 import { requestExtra } from "../../notch/size";
-import { fetchRates } from "../../platform/portfolio";
+import { fetchCurrencyRates } from "../../platform/fx";
 import { settings } from "../../settings/store";
 import { effectiveBase } from "./fx";
 import { BASES, type Rates } from "./fx";
@@ -43,7 +43,7 @@ export const moreTargets = createStore<string[]>([], { persist: "convert-currenc
 const ROW = 36, ROW_GAP = 4, EXTRA_ROWS = 4;
 
 export function CurrencyPanel() {
-  const base = effectiveBase(settings.use().trading.base);
+  const base = effectiveBase(settings.use().convert.base);
   const [rates, setRates] = useState<Rates | null>(null);
   const [offline, setOffline] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -66,7 +66,7 @@ export function CurrencyPanel() {
       retry = window.setTimeout(() => setAttempt((a) => a + 1), 20_000);
     };
     // Any currency other than the base makes Rust fetch the rates, and the answer holds all of them.
-    fetchRates(base, [], ["EUR", "USD"]).then(
+    fetchCurrencyRates(base).then(
       (r) => {
         if (!live) return;
         setRates(r);

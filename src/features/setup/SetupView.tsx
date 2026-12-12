@@ -6,7 +6,7 @@ import { tabs } from "../../notch/tabs";
 import { EdgeSettings } from "../../notch/EdgeSettings";
 import { settings, updateSettings } from "../../settings/store";
 import { Button, Group, StyleCards } from "../../ui/controls";
-import { ClosedStyle, CountRow, OpenRows, ShortcutRow } from "../settings/SettingsView";
+import { ClosedStyle, OpenRows, ShortcutRow } from "../settings/SettingsView";
 import { isNative, noWinApis } from "../../platform/native";
 import { NoticeSwitches } from "../notices/NoticesSettings";
 import { TaskbarSwitch, useTaskbarShown } from "../taskbar/TaskbarSettings";
@@ -156,9 +156,6 @@ function PresetStep({ preset, original, onPick }: { preset: PresetId; original: 
           })}
         </div>
       )}
-      <Group>
-        <CountRow />
-      </Group>
     </>
   );
 }

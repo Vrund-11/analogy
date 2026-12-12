@@ -1,4 +1,4 @@
-/** Crest's mark in one colour (assets/logo/crest-mark-mono.svg): nine rounded squares forming a C, in the text colour. */
+/** V's nine rounded cells, drawn in the surrounding text colour. Keep the component name for existing callers. */
 export function CrestMark({ size, className, viewBox = "0 0 1024 1024" }: { size: number; className?: string; viewBox?: string }) {
   return (
     <svg width={size} height={size} viewBox={viewBox} className={className} aria-hidden fill="currentColor">
@@ -10,13 +10,9 @@ export function CrestMark({ size, className, viewBox = "0 0 1024 1024" }: { size
 }
 
 const CELLS = [
-  [379, 160],
-  [525, 160],
-  [671, 160],
-  [233, 306],
-  [233, 452],
-  [233, 598],
-  [379, 744],
-  [525, 744],
-  [671, 744],
+  [160,160], [744,160],
+  [233,306], [671,306],
+  [306,452], [598,452],
+  [379,598], [525,598],
+  [452,744],
 ] as const;
