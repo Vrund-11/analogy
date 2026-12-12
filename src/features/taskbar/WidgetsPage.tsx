@@ -118,7 +118,6 @@ const SYMBOL: Record<PartId, RowSymbol> = {
   equalizer: "graphic_eq",
   clock: "schedule",
   github: "trending_up",
-  leetcode: "data_object",
   calendar: "calendar_today",
   script: "terminal",
   downloads: "download",

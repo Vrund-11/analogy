@@ -172,8 +172,6 @@ export interface Settings {
   /** GitHub activity: the public username. An optional token is stored with the secrets. */
   /** `repo`: the repo the GitHub widget's Overview reads (`owner/name`); empty for all of `user`'s own. */
   github: { user: string; repo: string };
-  /** LeetCode activity: the public username. */
-  leetcode: { user: string };
   /** The zone the bar's Cloudflare widget reads, with its name and account for the dashboard and the Workers; the token is with the secrets. */
   cloudflare: CloudflareZone;
   /** Calendar: ICS links and CalDAV accounts (the link or app password is stored with the secrets), the notice before an event, the next-event part's horizon. */
@@ -272,7 +270,6 @@ const defaults: Settings = {
   system: { colors: "calm", gpu: "", gpuIndex: 0, sort: "cpu", interval: 1, rowInterval: "auto", allGpus: false },
   launcher: { favorites: null, hotkeys: false, hotkeyOffer: true, iconSize: "medium", names: true },
   github: { user: "", repo: "" },
-  leetcode: { user: "" },
   cloudflare: { zone: "", zoneName: "", account: "" },
   calendar: CALENDAR_DEFAULTS,
   notices: NOTICE_DEFAULTS,
@@ -419,7 +416,6 @@ function migrate({ language: _old, ...s }: Settings & { language?: unknown }): S
       names: s.launcher?.names !== false,
     },
     github: { ...defaults.github, ...s.github, repo: typeof s.github?.repo === "string" ? s.github.repo : "" },
-    leetcode: { ...defaults.leetcode, ...s.leetcode },
     cloudflare: normalizeCloudflare(s.cloudflare),
     calendar: normalizeCalendar(s.calendar),
     capture: { ...defaults.capture, ...s.capture },

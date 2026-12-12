@@ -4,7 +4,7 @@ import {
   type Icon,
 } from "../../ui/iconset";
 import type { Hue } from "../../features/themes/hues";
-import { DiscordLogo, LeetcodeLogo } from "../../ui/brands";
+import { DiscordLogo } from "../../ui/brands";
 import type { PartId } from "./parts";
 
 /** Each part's name (a key for t()), icon and hue, as the settings list them; Crest's bar shows a resting widget as its icon. */
@@ -17,7 +17,6 @@ export const partInfo: Record<PartId, { label: string; icon: Icon; hue: Hue }> =
   equalizer: { label: "Equalizer", icon: Waveform, hue: "pink" },
   clock: { label: "Uhrzeit", icon: Clock, hue: "blue" },
   github: { label: "GitHub heute", icon: GithubLogo, hue: "violet" },
-  leetcode: { label: "LeetCode heute", icon: LeetcodeLogo, hue: "amber" },
   calendar: { label: "Nächster Termin", icon: CalendarBlank, hue: "red" },
   script: { label: "Skript-Anzeigen (crest-notify)", icon: TerminalWindow, hue: "slate" },
   downloads: { label: "Downloads", icon: DownloadSimple, hue: "teal" },

@@ -36,7 +36,6 @@ mod file_search;
 mod fps;
 mod github;
 mod map_tiles;
-mod leetcode;
 mod stripe;
 mod cloudflare;
 mod hit_test;
@@ -215,7 +214,7 @@ const TASKBAR_ALLOWED: &[&str] = &[
     "notch_open", "settings_window_open", "autostart_get", "autostart_set", "app_quit", "build_info", "crash_log", "taskbar_front",
     "taskbar_slid", "memory_low", "glass_live_supported", "glass_live_exclude", "glass_live_start", "glass_live_stop", "status_seed",
     "taskbar_panel", "taskbar_ask", "taskbar_hello", "taskbar_calendar", "translate_status", "taskbar_shell", "taskbar_settings",
-    "calendar_open_link", "github_open_profile", "leetcode_open_profile", "discord_action", "usage_tokens",
+    "calendar_open_link", "github_open_profile", "discord_action", "usage_tokens",
     "stripe_open_dashboard", "cloudflare_open_dashboard", "map_tile",
     "notices_open_app", "notices_copy_code", "notices_icon",
     "power_plans", "power_plan_set", "system_icon", "system_ipconfig", "system_battery_report", "reveal_file", "ports_list", "ports_open", "ports_end",
@@ -412,7 +411,6 @@ pub fn run() {
         .manage(stripe::PlansState::default())
         .manage(cloudflare::ZoneStatsState::default())
         .manage(cloudflare::WorkerStatsState::default())
-        .manage(leetcode::LeetcodeState::default())
         .manage(calendar::CalendarState::default())
         .manage(plugins::PluginsState::default())
         // Plugin pages, each only from its own folder (plugins.rs).
@@ -940,8 +938,6 @@ pub fn run() {
             cloudflare::cloudflare_zone_stats,
             cloudflare::cloudflare_workers,
             cloudflare::cloudflare_open_dashboard,
-            leetcode::leetcode_stats,
-            leetcode::leetcode_open_profile,
             calendar::calendar_fetch,
             calendar::calendar_open_link,
             lyrics::lyrics_fetch,
@@ -1589,12 +1585,12 @@ mod tests {
         assert!(!ok("settings", "taskbar_panel") && !ok("settings", "taskbar_ask") && !ok("timer", "taskbar_ask"));
         // The tools' code reads the installed translation pairs as it loads in the bar (offlineEngine.ts).
         assert!(ok("taskbar", "translate_status"));
-        // A click in the bar's Calendar, GitHub, LeetCode or Discord (join, the two profiles, mute, deafen, leave), and the tokens
+        // A click in the bar's Calendar, GitHub or Discord (join, the two profiles, mute, deafen, leave), and the tokens
         // Usage reads from the local logs while a card that shows them is on screen.
-        assert!(ok("taskbar", "calendar_open_link") && ok("taskbar", "github_open_profile") && ok("taskbar", "leetcode_open_profile"));
+        assert!(ok("taskbar", "calendar_open_link") && ok("taskbar", "github_open_profile"));
         assert!(ok("taskbar", "discord_action") && ok("taskbar", "usage_tokens"));
         // What those tools show is fetched by the notch alone; the bar's Refresh and Retry ask it (taskbar_ask).
-        assert!(!ok("taskbar", "usage_fetch") && !ok("taskbar", "github_contributions") && !ok("taskbar", "github_overview") && !ok("taskbar", "leetcode_stats"));
+        assert!(!ok("taskbar", "usage_fetch") && !ok("taskbar", "github_contributions") && !ok("taskbar", "github_overview"));
         // The Revenue and Cloudflare widgets: the bar opens their dashboards, the notch alone reads the accounts.
         assert!(ok("taskbar", "stripe_open_dashboard") && ok("taskbar", "cloudflare_open_dashboard"));
         // The rain map in a bar's Weather reads its own tiles; the settings window shows no map.

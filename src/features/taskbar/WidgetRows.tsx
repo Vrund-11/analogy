@@ -27,7 +27,6 @@ const MAIN_READINGS = ["cpu", "ram", "gpu", "net"] as const;
 /** What a widget shows nothing without, in the words of the notch's settings; false when it has it. `zoned`: Clocks has a zone. */
 export const widgetNeeds = (s: Settings, zoned: boolean): Partial<Record<Removable, string | false>> => ({
   github: !s.github.user.trim() && t("Braucht deinen GitHub-Namen"),
-  leetcode: !s.leetcode.user.trim() && t("Braucht deinen LeetCode-Namen"),
   script: !(s.notices.enabled && s.notices.cli) && t("Braucht Live-Mitteilungen und crest-notify"),
   calendar: !s.calendar.sources.length && t("Kein Kalender verbunden"),
   rings: !shownIds(s.aiUsage.order, s.usage).length && t("Keine Anbieter aktiv"),

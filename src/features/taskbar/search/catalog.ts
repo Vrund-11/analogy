@@ -14,7 +14,6 @@ export const WIDGET_TOOLS: Record<string, string> = {
   weather: "Wetter",
   discord: "Discord",
   github: "GitHub",
-  leetcode: "LeetCode",
   calendar: "Kalender",
   screentime: "Bildschirmzeit",
 };

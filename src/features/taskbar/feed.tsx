@@ -7,7 +7,6 @@ import { tauriTransport } from "../../lib/tauriTransport";
 import { useHeld } from "../../notch/row/CompactRow";
 import { trackCaption, type PartId } from "../../notch/row/parts";
 import { useGithubToday } from "../../notch/row/parts/GithubPart";
-import { useLeetcodeToday } from "../../notch/row/parts/LeetcodePart";
 import { useNextEvent } from "../../notch/row/parts/NextEventPart";
 import { useReadings } from "../../notch/row/parts/Readings";
 import { ringProps, ringProviders } from "../../notch/row/parts/Rings";
@@ -20,7 +19,6 @@ import { settings } from "../../settings/store";
 import { useDiscordCall } from "../discord/store";
 import { downloads } from "../downloads/store";
 import { useGithubOverview, useGithubViewer } from "../github/store";
-import { useLeetcodeViewer } from "../leetcode/store";
 import { history, scriptParts } from "../notices/store";
 import { RELEASE_CAPTURE_MS } from "../now-playing/Equalizer";
 import { useLyricLine } from "../now-playing/lyrics";
@@ -200,12 +198,6 @@ function GithubOverviewSource() {
   return null;
 }
 
-function LeetcodeSource() {
-  useLeetcodeViewer();
-  useSlice("leetcode", useLeetcodeToday());
-  return null;
-}
-
 function ScriptSource() {
   useSlice("script", scriptParts.use());
   return null;
@@ -252,7 +244,6 @@ const SOURCES: Partial<Record<PartId, () => ReactNode>> = {
   downloads: DownloadsSource,
   discord: DiscordSource,
   github: GithubSource,
-  leetcode: LeetcodeSource,
   script: ScriptSource,
   disk: DiskSource,
   processes: ProcessesSource,

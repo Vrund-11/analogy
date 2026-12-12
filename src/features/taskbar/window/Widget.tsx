@@ -9,7 +9,6 @@ import type { PartId } from "../../../notch/row/parts";
 import { DISCORD_WIDTH, DiscordPart } from "../../../notch/row/parts/DiscordPart";
 import { DownloadsPart, downloadsCaption, downloadsWidth } from "../../../notch/row/parts/DownloadsPart";
 import { GithubOverviewPart, GithubPart, githubOverviewWidth, githubWidth } from "../../../notch/row/parts/GithubPart";
-import { LeetcodePart, leetcodeWidth } from "../../../notch/row/parts/LeetcodePart";
 import { NextEventPart, nextEventWidth } from "../../../notch/row/parts/NextEventPart";
 import { READING_GAP, ReadingView, readingWidth } from "../../../notch/row/parts/Readings";
 import { RING, RING_GAP, Ring } from "../../../notch/row/parts/Rings";
@@ -177,8 +176,6 @@ function part(id: PartId, ctx: WidgetContext): Body | null {
       if (variantOf(variants, "github") === "overview")
         return f.githubOverview && { node: <GithubOverviewPart {...f.githubOverview} />, width: githubOverviewWidth(f.githubOverview) };
       return f.github && { node: <GithubPart count={f.github.count} level={f.github.level} />, width: githubWidth(f.github.count) };
-    case "leetcode":
-      return f.leetcode && { node: <LeetcodePart count={f.leetcode.count} level={f.leetcode.level} />, width: leetcodeWidth(f.leetcode.count) };
     case "disk": {
       const list = barDisks(f.disks, variantOf(variants, "disk"));
       return list.length ? { node: <DiskFace list={list} />, width: disksWidth(list) } : null;
@@ -259,7 +256,6 @@ const SLICES: Record<PartId, (keyof BarFeed)[]> = {
   downloads: ["downloads"],
   discord: ["call"],
   github: ["github", "githubOverview"],
-  leetcode: ["leetcode"],
   script: ["script"],
   disk: ["disks"],
   processes: ["topApps"],
