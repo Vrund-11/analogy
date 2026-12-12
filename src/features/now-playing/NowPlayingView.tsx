@@ -15,6 +15,7 @@ import { findTab } from "../../notch/tabs";
 import { MIXER_MAX_ROWS, MIXER_ROW, MixerList, MixerToggle, useMixer } from "./Mixer";
 import { Equalizer } from "./Equalizer";
 import { LyricsPanel, lyricsPanel } from "./LyricsPanel";
+import { ShadeTubeSearch } from "./ShadeTubeSearch";
 import { SourcePanel, SourceToggle, sourcePanelRows } from "./SourcePanel";
 import { offersSources } from "./sources";
 import { setMusic } from "./music";
@@ -37,6 +38,10 @@ type Panel = "mixer" | "sources" | "lyrics" | null;
  * The player menu only shows with two or more players, shuffle and repeat only where the app offers them.
  */
 export function NowPlayingView() {
+  return <ShadeTubeSearch fallback={<WindowsNowPlayingView />} />;
+}
+
+function WindowsNowPlayingView() {
   const np = useNowPlaying();
   const music = settings.use().music;
   // The lyrics stay open from one visit to the next; the other panels close with the notch.
@@ -68,7 +73,7 @@ export function NowPlayingView() {
   const extra = !np ? 0
     : shown === "mixer" ? mixerRows * MIXER_ROW + 14
     : shown === "sources" ? sourcePanelRows(np, music.pinned) * MIXER_ROW + 14
-    : shown === "lyrics" ? lyricsPanel(music.lyricRoman || music.lyricTranslation)
+    : shown === "lyrics" ? Math.min(200, lyricsPanel(music.lyricRoman || music.lyricTranslation))
     : 0;
   // On top of the size the user gave the tool, so the grips keep working while a panel is open.
   useEffect(() => requestExtra("media", extra), [extra]);

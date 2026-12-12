@@ -130,7 +130,7 @@ export const tabs: NotchTab[] = ([
     },
     View: OverviewView,
   },
-  { id: "media", hue: "pink", label: "Wiedergabe", icon: MusicNotesSimple, size: { w: 520, h: 232, minH: MUSIC_MIN_H }, View: NowPlayingView },
+  { id: "media", hue: "pink", label: "Wiedergabe", icon: MusicNotesSimple, size: { w: 680, h: 320, minH: MUSIC_MIN_H }, View: NowPlayingView },
   { id: "timer", hue: "orange", label: "Timer", icon: Timer, size: { w: 520, h: 192 }, View: TimerView },
   { id: "todos", hue: "green", label: "To-Dos", icon: CheckCircle, size: { w: 600, h: 276 }, View: TodosView },
   { id: "notes", hue: "yellow", label: "Notiz", icon: NotePencil, size: { w: 520, h: 260 }, View: NotesView },

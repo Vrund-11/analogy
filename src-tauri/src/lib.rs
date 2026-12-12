@@ -51,6 +51,7 @@ mod lyrics;
 mod launcher;
 #[cfg(windows)]
 mod media;
+mod shadetube;
 #[cfg(windows)]
 mod media_pick;
 #[cfg(windows)]
@@ -221,6 +222,7 @@ const TASKBAR_ALLOWED: &[&str] = &[
     "convert_probe", "file_preview", "open_path", "copy_files", "shelf_drag_out", "clipboard_paste_files", "shelf_clipboard_text",
     "search_files", "search_file_thumb",
     "phone_share_start", "phone_share_stop", "portfolio_prices",
+    "shadetube_paired", "shadetube_pair", "shadetube_unpair", "shadetube_state", "shadetube_search", "shadetube_command", "shadetube_cover",
     "media_get", "media_control", "media_open_source", "media_sources", "mixer_list", "volume_get", "mixer_set", "volume_set",
     "lyrics_romanize", "translate_file",
     "audio_outputs", "audio_set_output", "brightness_get", "brightness_set", "focus_get", "focus_set", "quick_get", "quick_radio",
@@ -245,7 +247,7 @@ const TASKBAR_ALLOWED: &[&str] = &[
 fn command_allowed(window: &str, command: &str) -> bool {
     match window {
         "notch" => true,
-        "settings" => !SETTINGS_DENIED.contains(&command),
+        "settings" => !command.starts_with("shadetube_") && !SETTINGS_DENIED.contains(&command),
         "timer" => command == "timer_window_close",
         w if w.starts_with("mirror-") => command == "mirror_picture",
         w if w == "taskbar" || w.starts_with("taskbar-") => TASKBAR_ALLOWED.contains(&command),
@@ -431,6 +433,13 @@ pub fn run() {
             screentime::screentime_set,
             screentime::screentime_days,
             screentime::screentime_clear,
+            shadetube::shadetube_paired,
+            shadetube::shadetube_pair,
+            shadetube::shadetube_unpair,
+            shadetube::shadetube_state,
+            shadetube::shadetube_search,
+            shadetube::shadetube_command,
+            shadetube::shadetube_cover,
             media::media_get,
             media::media_control,
             media::media_pin,

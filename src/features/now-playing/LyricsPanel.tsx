@@ -21,7 +21,7 @@ const HOLD_SCROLL_MS = 3000;
  * word timing the sung line lights up word by word; translation and romanisation sit small under each line when on.
  * A click on a line jumps there when the player allows seeking.
  */
-export function LyricsPanel({ np }: { np: NowPlaying }) {
+export function LyricsPanel({ np, onSeek = media.seek }: { np: NowPlaying; onSeek?: (seconds: number) => void }) {
   const music = settings.use().music;
   const state = useLyrics(np, true);
   // Translation first: a romanisation arriving later must not restart it.
@@ -75,7 +75,7 @@ export function LyricsPanel({ np }: { np: NowPlaying }) {
               <button
                 key={i}
                 disabled={!np.canSeek}
-                onClick={() => media.seek(line.time)}
+                onClick={() => onSeek(line.time)}
                 className={`block w-full px-2 py-[3px] text-center text-body font-semibold leading-snug transition-colors duration-300 enabled:cursor-pointer ${
                   // The lines just before and after the sung one stay readable; the rest step back.
                   i === index ? "text-label" : Math.abs(i - index) === 1 ? "text-label-3 enabled:hover:text-label-2" : "text-label-4 enabled:hover:text-label-2"
